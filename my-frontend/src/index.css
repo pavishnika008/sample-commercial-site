@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", system-ui, -apple-system, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #09090b;
+  --color-charcoal: #111216;
+  --color-concrete-900: #17181d;
+  --color-concrete-800: #22242b;
+  --color-concrete-700: #32353f;
+  --color-concrete-500: #7c808b;
+  --color-concrete-300: #b8b6af;
+  --color-concrete-100: #e6e4dd;
+
+  --color-amber-core: #e89b3c;
+  --color-amber-bright: #f7be6d;
+  --color-amber-deep: #b56514;
+}
+
+@layer base {
+  html {
+    background-color: #09090b;
+    color: #e6e4dd;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background-color: #09090b;
+  }
+
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor [role="button"] {
+    cursor: none !important;
+  }
+}
+
+/* Subtle architectural drafting grid */
+.arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.arch-grid-fine {
+  background-image:
+    linear-gradient(to right, rgba(232, 155, 60, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 155, 60, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Brushed cast-concrete surface noise */
+.concrete-grain {
+  background-image: radial-gradient(
+      circle at 20% 20%,
+      rgba(232, 155, 60, 0.06),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 80% 75%,
+      rgba(255, 255, 255, 0.03),
+      transparent 48%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Glassmorphic HUD panel */
+.hud-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(17, 18, 22, 0.78) 0%,
+    rgba(23, 24, 29, 0.62) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.hud-glass-amber {
+  background: linear-gradient(
+    135deg,
+    rgba(22, 18, 14, 0.82) 0%,
+    rgba(17, 18, 22, 0.72) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(232, 155, 60, 0.28);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(232, 155, 60, 0.09);
+}
+
+/* Marquee animation */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-scroll-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 42s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marquee-scroll-reverse 48s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee,
+.marquee-wrapper:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
+/* Reduced motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b2d35;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e89b3c;
+}
