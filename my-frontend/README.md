@@ -1,111 +1,101 @@
-# HALDEN — Architectural & Real Estate Showcase
+# Monster Energy — Interactive Scroll Showcase
 
-An editorial, high-contrast architectural showcase built with **React**, **Vite**, **Tailwind CSS**, **GSAP**, **ScrollTrigger**, and **Lenis**.
+A high-voltage interactive Monster Energy product showcase built with **React**, **Vite**, **Tailwind CSS**, **GSAP + ScrollTrigger**, and **Lenis** smooth scrolling.
 
-## Key Features
+## Features
 
-- **500vh Pinned HTML Canvas Sequence**: Smooth bi-directional frame scrubbing across **240 WebP frames** on desktop (`1280×720`) and **120 optimized WebP frames** on mobile (`854×480`).
-- **Concrete-and-Amber Preloader**: Real-time percentage counter (`000%`–`100%`), architectural drafting grid, and instant Frame 1 render as soon as the first WebP decodes.
-- **4-Phase Scroll-Synced Narrative**:
-  - `0%–25%` **Demolition**: *"BREAKING OLD GROUND."*
-  - `25%–55%` **Foundation & Craft**: *"ENGINEERED FROM THE CORE."*
-  - `55%–80%` **Skyscraper Rise at Sunset**: *"SHAPING THE SKYLINE."*
-  - `80%–100%` **Street-Level Completion at Night**: *"BUILT FOR MODERN LIVING."*
-- **Interactive 3D Portfolio Cards**: Pointer-driven 3D tilt, radial sunset-amber hover glow, SVG elevation schematics, and inspectable specification dossiers for **Commercial Towers**, **Luxury Retail Podiums**, and **Urban Mixed-Use**.
-- **Animated Milestone Counters & Blueprint Marquee**: ScrollTrigger-driven counters (`24+ LANDMARKS`, `1.8M SQ. FT.`, `100% ON-TIME DELIVERY`) and a dual-track continuous structural specification marquee.
-- **Magnetic Cursor & Accessibility**: Custom SVG scroll-progress ring cursor on fine-pointer devices, progressive lazy-loading with nearest-frame fallback on mobile, and full `prefers-reduced-motion` support.
+- **Pinned 500vh Canvas Frame Scrubber**: Smoothly scrubs through **240 WebP frames** on desktop (and **120 optimized WebP frames** on mobile) in both forward and backward scroll directions via HTML5 `<canvas>` + GSAP `ScrollTrigger` + `Lenis`.
+- **Neon-Green Loading Screen**: Real-time frame preload percentage (`0%–100%`) with priority frame-1 decoding for instant first-frame canvas display.
+- **Synchronized Scroll Choreography**: Four synced kinetic beats tied to the rotating can, tab crack/opening effect, liquid explosion burst, and 7-can lineup:
+  1. `UNLEASH THE BEAST`
+  2. `ICE COLD. ZERO LIMITS.`
+  3. `FUEL YOUR FIRE`
+  4. `EVERY FLAVOR. ONE ATTITUDE.`
+- **Interactive 3D Flavor Cards**: Pointer-tracked 3D perspective tilt, dynamic flavor-matched radial glow spotlights, active flavor inspector, series filters (`ALL`, `CLASSIC`, `ULTRA`, `JUICE`), and `IntersectionObserver` lazy hydration.
+- **Animated Stats & Kinetic Marquee**: ScrollTrigger-powered count-up telemetry cards and dual opposing scrolling marquees.
+- **Accessibility & Performance**: Full `prefers-reduced-motion` chapter-switcher mode, responsive mobile 120-frame sequence (`854×480`), custom magnetic cursor (fine-pointer only), film grain overlay, and minimal footer.
+
+## Tech Stack
+
+- **Framework**: React 19 + TypeScript + Vite
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Animation & Scroll**: GSAP (`ScrollTrigger`), Lenis
+- **Icons**: Lucide React
 
 ## Project Structure
 
 ```text
 my-frontend/
 ├── public/
-│   ├── favicon.svg
 │   └── frames/
-│       ├── desktop/          # 240 WebP frames (frame_0001.webp .. frame_0240.webp)
-│       └── mobile/           # 120 WebP frames (frame_0001.webp .. frame_0120.webp)
-├── scripts/
-│   └── extract-frames.mjs    # Automated WebP extraction via ffmpeg-static
+│       ├── desktop/          # 240 WebP frames (1280x720): frame_0001.webp .. frame_0240.webp
+│       └── mobile/           # 120 WebP frames (854x480): frame_0001.webp .. frame_0120.webp
 ├── src/
 │   ├── components/
-│   │   ├── BlueprintMarquee.tsx
+│   │   ├── AnimatedStats.tsx
+│   │   ├── CustomCursor.tsx
+│   │   ├── ExploreButton.tsx
+│   │   ├── FlavorCard3D.tsx
+│   │   ├── FlavorLineup.tsx
 │   │   ├── Footer.tsx
+│   │   ├── GrainOverlay.tsx
 │   │   ├── HeroCanvasScrub.tsx
 │   │   ├── LoadingScreen.tsx
-│   │   ├── MagneticCursor.tsx
-│   │   ├── MilestonesSection.tsx
-│   │   ├── Navbar.tsx
-│   │   └── PortfolioSection.tsx
+│   │   ├── MarqueeBand.tsx
+│   │   ├── MonsterCanArt.tsx
+│   │   ├── MonsterClawLogo.tsx
+│   │   └── Navbar.tsx
 │   ├── data/
-│   │   └── haldenData.ts
+│   │   ├── flavors.ts
+│   │   └── stats.ts
 │   ├── hooks/
-│   │   ├── useFrameSequence.ts
+│   │   ├── useFramePreloader.ts
 │   │   ├── useIsMobile.ts
 │   │   └── useReducedMotion.ts
 │   ├── App.tsx
 │   ├── index.css
 │   └── main.tsx
-└── package.json
+├── index.html
+├── package.json
+└── vite.config.ts
 ```
 
-## Setup & Development
+## Setup & Installation
 
-1. **Install dependencies**
+1. **Navigate to the frontend directory**
+
+   ```bash
+   cd my-frontend
+   ```
+
+2. **Install dependencies**
 
    ```bash
    npm install
    ```
 
-2. **Start the development server**
+3. **Start the development server**
 
    ```bash
    npm run dev
    ```
 
-3. **Type-check and build for production**
+   Open the local URL printed by Vite (typically `http://localhost:5173`).
+
+4. **Build for production**
 
    ```bash
    npm run build
    ```
 
-4. **Preview the production bundle**
+5. **Preview production build**
 
    ```bash
    npm run preview
    ```
 
-## FFmpeg Frame Extraction
+6. **Lint check**
 
-The hero canvas expects sequential 4-digit padded WebP files:
-
-- Desktop: `public/frames/desktop/frame_0001.webp` through `frame_0240.webp`
-- Mobile: `public/frames/mobile/frame_0001.webp` through `frame_0120.webp`
-
-### Option A: Using the included Node script (`ffmpeg-static`)
-
-```bash
-npm run extract-frames -- path/to/your-video.mp4
-```
-
-### Option B: Using system FFmpeg directly
-
-For a 10-second source video (`1280×720` @ `24 fps`), run:
-
-```bash
-# 1. Create output directories
-mkdir -p public/frames/desktop public/frames/mobile
-
-# 2. Extract 240 desktop WebP frames (1280x720 @ 24fps)
-ffmpeg -y -i path/to/your-video.mp4 \
-  -vf "fps=24,scale=1280:720:flags=lanczos" \
-  -frames:v 240 -c:v libwebp -quality 84 -preset photo \
-  public/frames/desktop/frame_%04d.webp
-
-# 3. Extract 120 mobile WebP frames (854x480 @ 12fps)
-ffmpeg -y -i path/to/your-video.mp4 \
-  -vf "fps=12,scale=854:480:flags=lanczos" \
-  -frames:v 120 -c:v libwebp -quality 76 -preset photo \
-  public/frames/mobile/frame_%04d.webp
-```
-
-> **Note:** If your source video has a different duration (e.g. `D` seconds), adjust the `fps` filter to `240 / D` for desktop and `120 / D` for mobile so the full timeline maps cleanly to 240 and 120 frames respectively.
+   ```bash
+   npm run lint
+   ```

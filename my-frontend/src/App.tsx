@@ -1,142 +1,139 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import { BlueprintMarquee } from './components/BlueprintMarquee';
-import { Footer } from './components/Footer';
-import { HeroCanvasScrub } from './components/HeroCanvasScrub';
-import { LoadingScreen } from './components/LoadingScreen';
-import { MagneticCursor } from './components/MagneticCursor';
-import { MilestonesSection } from './components/MilestonesSection';
-import { Navbar } from './components/Navbar';
-import { PortfolioSection } from './components/PortfolioSection';
-import { useFrameSequence } from './hooks/useFrameSequence';
-import { useIsMobile } from './hooks/useIsMobile';
-import { useReducedMotion } from './hooks/useReducedMotion';
+import { useCallback, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+import { AnimatedStats } from './components/AnimatedStats'
+import { CustomCursor } from './components/CustomCursor'
+import { FlavorLineup } from './components/FlavorLineup'
+import { Footer } from './components/Footer'
+import { GrainOverlay } from './components/GrainOverlay'
+import { HeroCanvasScrub } from './components/HeroCanvasScrub'
+import { LoadingScreen } from './components/LoadingScreen'
+import { MarqueeBand } from './components/MarqueeBand'
+import { Navbar } from './components/Navbar'
+import { useFramePreloader } from './hooks/useFramePreloader'
+import { useIsMobile } from './hooks/useIsMobile'
+import { useReducedMotion } from './hooks/useReducedMotion'
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger)
 
 export function App() {
-  const isMobile = useIsMobile();
-  const reducedMotion = useReducedMotion();
-  const lenisRef = useRef<Lenis | null>(null);
-  const [heroProgress, setHeroProgress] = useState(0);
+  const isMobile = useIsMobile()
+  const reducedMotion = useReducedMotion()
+  const lenisRef = useRef<Lenis | null>(null)
+  const [activeFrame, setActiveFrame] = useState(0)
 
   const {
-    totalFrames,
-    loadProgress,
-    backgroundLoadedCount,
+    framesRef,
     firstFrameReady,
-    isPreloaderDone,
-    getFrame,
-  } = useFrameSequence({ isMobile, reducedMotion });
+    isComplete,
+    progress,
+    loadedCount,
+    totalFrames,
+  } = useFramePreloader(isMobile)
 
-  // Synchronize Lenis smooth scroll with GSAP ScrollTrigger
+  // Initialize Lenis smooth scrolling synchronized with GSAP ScrollTrigger
   useEffect(() => {
     if (reducedMotion) {
-      lenisRef.current = null;
-      return;
+      lenisRef.current?.destroy()
+      lenisRef.current = null
+      return
     }
 
     const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.085,
       smoothWheel: true,
-      touchMultiplier: 1.2,
-    });
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.3,
+    })
 
-    lenisRef.current = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
+    lenisRef.current = lenis
+    lenis.on('scroll', ScrollTrigger.update)
 
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
+    const updateLenis = (time: number) => {
+      lenis.raf(time * 1000)
+    }
 
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.add(updateLenis)
+    gsap.ticker.lagSmoothing(0)
 
     return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, [reducedMotion]);
+      gsap.ticker.remove(updateLenis)
+      lenis.destroy()
+      lenisRef.current = null
+    }
+  }, [reducedMotion])
 
-  const handleNavigate = useCallback(
-    (targetId: string) => {
-      const target = document.getElementById(targetId);
-      if (!target) return;
-
+  const scrollToTarget = useCallback(
+    (target: string | number) => {
       if (lenisRef.current && !reducedMotion) {
-        lenisRef.current.scrollTo(target, { offset: 0 });
-      } else {
-        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        lenisRef.current.scrollTo(target, { duration: 1.25 })
+        return
       }
+      if (typeof target === 'number') {
+        window.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' })
+        return
+      }
+      const el = document.querySelector(target)
+      el?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
     },
     [reducedMotion]
-  );
+  )
 
   const handleJumpToProgress = useCallback(
-    (sectionElement: HTMLElement, targetRatio: number) => {
-      const rect = sectionElement.getBoundingClientRect();
-      const sectionTop = rect.top + window.scrollY;
-      const scrollableDistance =
-        sectionElement.offsetHeight - window.innerHeight;
-      const destinationY =
-        sectionTop + Math.max(0, scrollableDistance) * targetRatio;
-
-      if (lenisRef.current && !reducedMotion) {
-        lenisRef.current.scrollTo(destinationY);
-      } else {
-        window.scrollTo({
-          top: destinationY,
-          behavior: reducedMotion ? 'auto' : 'smooth',
-        });
-      }
+    (progressRatio: number, sectionEl: HTMLElement | null) => {
+      if (!sectionEl) return
+      const scrollableSpan = Math.max(0, sectionEl.offsetHeight - window.innerHeight)
+      const targetY = sectionEl.offsetTop + scrollableSpan * progressRatio
+      scrollToTarget(targetY)
     },
-    [reducedMotion]
-  );
+    [scrollToTarget]
+  )
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-[#e6e4dd]">
+    <div className="relative min-h-screen bg-[#050505] text-white">
       <LoadingScreen
-        progress={loadProgress}
+        progress={progress}
+        isComplete={isComplete}
         firstFrameReady={firstFrameReady}
-        isDone={isPreloaderDone}
+        loadedCount={loadedCount}
         totalFrames={totalFrames}
-        isMobile={isMobile}
       />
 
-      <MagneticCursor reducedMotion={reducedMotion} />
+      <GrainOverlay />
+      <CustomCursor disabled={reducedMotion} />
 
-      <Navbar scrollProgress={heroProgress} onNavigate={handleNavigate} />
+      <Navbar
+        onNavigate={(selector) => scrollToTarget(selector)}
+        activeFrame={activeFrame}
+        totalFrames={totalFrames}
+      />
 
       <main>
         <HeroCanvasScrub
-          totalFrames={totalFrames}
+          framesRef={framesRef}
           firstFrameReady={firstFrameReady}
-          backgroundLoadedCount={backgroundLoadedCount}
+          totalFrames={totalFrames}
           isMobile={isMobile}
           reducedMotion={reducedMotion}
-          getFrame={getFrame}
-          onScrollProgressChange={setHeroProgress}
-          onJumpToPortfolio={() => handleNavigate('portfolio')}
+          onFrameChange={setActiveFrame}
+          onExploreClick={() => scrollToTarget('#flavors')}
           onJumpToProgress={handleJumpToProgress}
         />
 
-        <PortfolioSection
-          reducedMotion={reducedMotion}
-          onNavigateToSpecs={() => handleNavigate('specifications')}
-        />
+        <MarqueeBand />
 
-        <MilestonesSection reducedMotion={reducedMotion} />
+        <AnimatedStats reducedMotion={reducedMotion} />
 
-        <BlueprintMarquee reducedMotion={reducedMotion} />
+        <FlavorLineup reducedMotion={reducedMotion} />
       </main>
 
-      <Footer onNavigate={handleNavigate} />
+      <Footer
+        onBackToTop={() => scrollToTarget(0)}
+        onNavigate={(selector) => scrollToTarget(selector)}
+      />
     </div>
-  );
+  )
 }
 
-export default App;
+export default App

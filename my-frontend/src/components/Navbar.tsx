@@ -1,77 +1,71 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ExploreButton } from './ExploreButton'
+import { MonsterClawLogo } from './MonsterClawLogo'
 
 interface NavbarProps {
-  scrollProgress: number;
-  onNavigate: (targetId: string) => void;
+  onNavigate: (targetSelector: string) => void
+  activeFrame: number
+  totalFrames: number
 }
 
-export function Navbar({ scrollProgress, onNavigate }: NavbarProps) {
-  const pct = Math.round(scrollProgress * 100);
-
+export function Navbar({ onNavigate, activeFrame, totalFrames }: NavbarProps) {
   return (
-    <header className="fixed top-0 right-0 left-0 z-40 px-4 py-3 md:px-8 md:py-4">
-      <nav
-        aria-label="Primary Navigation"
-        className="hud-glass mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 md:px-6"
-      >
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-8 sm:pt-6">
+      <div className="pointer-events-auto mx-auto flex max-w-7xl items-center justify-between rounded-full border border-white/10 bg-black/55 px-4 py-2.5 backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] sm:px-6">
         {/* Brand */}
         <button
           type="button"
-          onClick={() => onNavigate('hero-sequence')}
-          data-magnetic
-          className="group flex items-center gap-3 text-left focus:outline-none"
+          data-cursor="HOME"
+          onClick={() => onNavigate('#hero-sequence')}
+          className="group flex items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-[#39FF14]"
         >
-          <span className="flex h-7 w-7 items-center justify-center border border-white/20 bg-[#17181d] transition-colors group-hover:border-[#e89b3c]">
-            <span className="h-2 w-2 bg-[#e89b3c]" />
-          </span>
-          <div className="flex flex-col">
-            <span className="font-display text-xl font-extrabold leading-none tracking-[0.18em] text-[#e6e4dd] uppercase">
-              HALDEN
+          <MonsterClawLogo className="h-7 w-7 transition-transform duration-300 group-hover:scale-110" />
+          <div className="leading-none">
+            <span className="font-display block text-lg tracking-wider text-white">
+              MONSTER
             </span>
-            <span className="font-mono text-[9px] tracking-[0.24em] text-[#7c808b] uppercase">
-              URBAN DEVELOPMENTS
+            <span className="font-mono-tech block text-[9px] tracking-[0.34em] text-[#39FF14]">
+              ENERGY
             </span>
           </div>
         </button>
 
-        {/* Center Nav Links */}
-        <div className="hidden items-center gap-8 md:flex">
+        {/* Nav Links */}
+        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
           {[
-            { id: 'hero-sequence', label: 'Sequence' },
-            { id: 'portfolio', label: 'Portfolio' },
-            { id: 'milestones', label: 'Milestones' },
-            { id: 'specifications', label: 'Blueprints' },
+            { label: 'SEQUENCE', href: '#hero-sequence' },
+            { label: 'TELEMETRY', href: '#telemetry' },
+            { label: 'FLAVORS', href: '#flavors' },
           ].map((item) => (
             <button
-              key={item.id}
+              key={item.href}
               type="button"
-              onClick={() => onNavigate(item.id)}
-              data-magnetic
-              className="font-mono text-xs tracking-[0.2em] text-[#b8b6af] uppercase transition-colors hover:text-[#e89b3c]"
+              data-cursor="JUMP"
+              onClick={() => onNavigate(item.href)}
+              className="font-mono-tech text-[11px] tracking-[0.22em] text-zinc-300 transition-colors hover:text-[#39FF14] focus-visible:outline-2 focus-visible:outline-[#39FF14]"
             >
               {item.label}
             </button>
           ))}
-        </div>
+        </nav>
 
-        {/* Right HUD Telemetry & CTA */}
-        <div className="flex items-center gap-3 md:gap-4">
-          <div className="hidden items-center gap-2 border-r border-white/10 pr-4 font-mono text-[11px] text-[#7c808b] sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#e89b3c]" />
-            <span className="tabular-nums">ELEV {String(pct).padStart(3, '0')}%</span>
+        {/* Frame Telemetry + Explore CTA */}
+        <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-2 rounded-full border border-[#39FF14]/25 bg-[#0b110a]/80 px-3 py-1.5 font-mono-tech text-[10px] tracking-widest text-zinc-300 sm:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#39FF14] shadow-[0_0_8px_#39FF14]" />
+            <span>
+              FRM {String(activeFrame + 1).padStart(3, '0')}/
+              {String(totalFrames).padStart(3, '0')}
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('portfolio')}
-            data-magnetic
-            className="inline-flex items-center gap-1.5 border border-[#e89b3c]/50 bg-[#e89b3c]/10 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.16em] text-[#f7be6d] uppercase transition-all hover:border-[#e89b3c] hover:bg-[#e89b3c] hover:text-[#09090b]"
-          >
-            <span>Developments</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
+          <ExploreButton
+            label="EXPLORE"
+            variant="outline"
+            onClick={() => onNavigate('#flavors')}
+            className="!px-4 !py-2 !text-[11px]"
+          />
         </div>
-      </nav>
+      </div>
     </header>
-  );
+  )
 }

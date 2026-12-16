@@ -1,103 +1,72 @@
-import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import { ArrowUp } from 'lucide-react'
+import { MonsterClawLogo } from './MonsterClawLogo'
 
 interface FooterProps {
-  onNavigate: (targetId: string) => void;
+  onBackToTop: () => void
+  onNavigate: (selector: string) => void
 }
 
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer({ onBackToTop, onNavigate }: FooterProps) {
   return (
-    <footer className="relative border-t border-white/10 bg-[#09090b] py-16 md:py-20">
-      <div className="pointer-events-none absolute inset-0 arch-grid opacity-35" />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-5 md:px-10">
-        <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-12">
-          {/* Brand Column */}
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center border border-[#e89b3c]/50 bg-[#14151a]">
-                <span className="h-2.5 w-2.5 bg-[#e89b3c]" />
-              </span>
-              <span className="font-display text-3xl font-extrabold tracking-[0.16em] text-[#e6e4dd] uppercase">
-                HALDEN
-              </span>
-            </div>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#7c808b]">
-              Architectural development group engineering institutional
-              commercial towers, luxury retail podiums, and transit-anchored
-              urban districts.
+    <footer className="relative z-10 border-t border-[#39FF14]/20 bg-[#040504] py-12">
+      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 sm:flex-row sm:items-center sm:px-10">
+        <div className="flex items-center gap-3.5">
+          <MonsterClawLogo className="h-9 w-9" />
+          <div>
+            <p className="font-display text-xl tracking-wider text-white">
+              MONSTER ENERGY <span className="text-[#39FF14]">// SHOWCASE</span>
+            </p>
+            <p className="font-mono-tech text-[10px] tracking-[0.22em] text-zinc-500 uppercase">
+              INTERACTIVE SCROLL EXPERIENCE · REACT · GSAP · LENIS
             </p>
           </div>
-
-          {/* Index Column */}
-          <div className="md:col-span-3">
-            <span className="font-mono text-[11px] tracking-[0.22em] text-[#e89b3c] uppercase">
-              INDEX
-            </span>
-            <ul className="mt-4 space-y-2.5 font-mono text-xs tracking-[0.16em] text-[#b8b6af] uppercase">
-              {[
-                { id: 'hero-sequence', label: '01 / Construction Sequence' },
-                { id: 'portfolio', label: '02 / Portfolio Typologies' },
-                { id: 'milestones', label: '03 / Delivery Telemetry' },
-                { id: 'specifications', label: '04 / Blueprint Specs' },
-              ].map((link) => (
-                <li key={link.id}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(link.id)}
-                    data-magnetic
-                    className="transition-colors hover:text-[#e89b3c]"
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Studio Coordinates & Action */}
-          <div className="flex flex-col justify-between md:col-span-4 md:items-end md:text-right">
-            <div>
-              <span className="font-mono text-[11px] tracking-[0.22em] text-[#e89b3c] uppercase">
-                HEADQUARTERS
-              </span>
-              <p className="mt-3 font-mono text-xs leading-relaxed tracking-[0.14em] text-[#b8b6af] uppercase">
-                400 MERIDIAN PLAZA, SUITE 5200
-                <br />
-                40.7128° N · 74.0060° W
-              </p>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => onNavigate('portfolio')}
-                data-magnetic
-                className="inline-flex items-center gap-2 border border-[#e89b3c]/60 bg-[#e89b3c]/10 px-4 py-2.5 font-mono text-[11px] tracking-[0.18em] text-[#f7be6d] uppercase transition-colors hover:bg-[#e89b3c] hover:text-[#09090b]"
-              >
-                <span>Explore Developments</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('hero-sequence')}
-                data-magnetic
-                aria-label="Back to top"
-                className="inline-flex items-center gap-2 border border-white/15 bg-[#121318] px-4 py-2.5 font-mono text-[11px] tracking-[0.18em] text-[#b8b6af] uppercase transition-colors hover:border-[#e89b3c] hover:text-[#e89b3c]"
-              >
-                <ArrowUp className="h-3.5 w-3.5" />
-                <span>Ground Zero</span>
-              </button>
-            </div>
-          </div>
         </div>
 
-        {/* Bottom Copyright Row */}
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 font-mono text-[11px] tracking-[0.18em] text-[#7c808b] uppercase sm:flex-row sm:items-center">
-          <span>© 2026 HALDEN REAL ESTATE GROUP. ALL RIGHTS RESERVED.</span>
-          <span>CONCRETE · STEEL · SUNSET AMBER</span>
+        <div className="flex flex-wrap items-center gap-6">
+          <button
+            type="button"
+            data-cursor="JUMP"
+            onClick={() => onNavigate('#hero-sequence')}
+            className="font-mono-tech text-[11px] tracking-[0.2em] text-zinc-400 transition-colors hover:text-[#39FF14]"
+          >
+            SEQUENCE
+          </button>
+          <button
+            type="button"
+            data-cursor="JUMP"
+            onClick={() => onNavigate('#telemetry')}
+            className="font-mono-tech text-[11px] tracking-[0.2em] text-zinc-400 transition-colors hover:text-[#39FF14]"
+          >
+            TELEMETRY
+          </button>
+          <button
+            type="button"
+            data-cursor="JUMP"
+            onClick={() => onNavigate('#flavors')}
+            className="font-mono-tech text-[11px] tracking-[0.2em] text-zinc-400 transition-colors hover:text-[#39FF14]"
+          >
+            FLAVORS
+          </button>
+
+          <button
+            type="button"
+            data-cursor="TOP"
+            onClick={onBackToTop}
+            aria-label="Back to top"
+            className="inline-flex items-center gap-2 rounded-full border border-[#39FF14]/40 bg-[#39FF14]/10 px-4 py-2 font-mono-tech text-[10px] font-bold tracking-[0.22em] text-[#39FF14] transition-all hover:bg-[#39FF14] hover:text-black"
+          >
+            <span>TOP</span>
+            <ArrowUp className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
+
+      <div className="mx-auto mt-8 max-w-7xl border-t border-white/5 px-5 pt-6 sm:px-10">
+        <p className="font-mono-tech text-[10px] tracking-[0.18em] text-zinc-600">
+          UNLEASH THE BEAST. FAN-CONCEPT INTERACTIVE PRODUCT SHOWCASE. ALL TRADEMARKS BELONG TO
+          THEIR RESPECTIVE OWNERS.
+        </p>
+      </div>
     </footer>
-  );
+  )
 }

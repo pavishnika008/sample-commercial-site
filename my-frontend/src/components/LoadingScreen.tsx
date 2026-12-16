@@ -1,131 +1,88 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react'
+import { MonsterClawLogo } from './MonsterClawLogo'
 
 interface LoadingScreenProps {
-  progress: number;
-  firstFrameReady: boolean;
-  isDone: boolean;
-  totalFrames: number;
-  isMobile: boolean;
+  progress: number
+  isComplete: boolean
+  firstFrameReady: boolean
+  loadedCount: number
+  totalFrames: number
 }
 
 export function LoadingScreen({
   progress,
+  isComplete,
   firstFrameReady,
-  isDone,
+  loadedCount,
   totalFrames,
-  isMobile,
 }: LoadingScreenProps) {
-  const [shouldRender, setShouldRender] = useState(true);
-  const [exiting, setExiting] = useState(false);
+  const [dismissed, setDismissed] = useState(false)
 
   useEffect(() => {
-    if (!isDone) return;
-    const t1 = setTimeout(() => setExiting(true), 180);
-    const t2 = setTimeout(() => setShouldRender(false), 900);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [isDone]);
+    if (!isComplete) return
+    const timer = window.setTimeout(() => {
+      setDismissed(true)
+    }, 380)
+    return () => window.clearTimeout(timer)
+  }, [isComplete])
 
-  if (!shouldRender) return null;
-
-  const paddedPct = String(Math.min(100, Math.max(0, progress))).padStart(3, '0');
-  const firstFramePath = `/frames/${isMobile ? 'mobile' : 'desktop'}/frame_0001.webp`;
+  if (dismissed) return null
 
   return (
     <div
-      aria-hidden={exiting}
-      className={`fixed inset-0 z-50 flex flex-col justify-between bg-[#09090b] concrete-grain transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        exiting ? 'opacity-0 pointer-events-none scale-[1.02]' : 'opacity-100'
-      }`}
+      role="status"
+      aria-live="polite"
+      aria-label={`Loading Monster Energy sequence ${progress}%`}
+      className={`fixed inset-0 z-[90] flex flex-col items-center justify-center transition-all duration-500 ${
+        isComplete
+          ? 'pointer-events-none opacity-0 scale-[1.02]'
+          : 'opacity-100 scale-100'
+      } ${firstFrameReady ? 'bg-[#050505]/78 backdrop-blur-md' : 'bg-[#050505]'}`}
     >
-      {/* Subtle architectural grid */}
-      <div className="pointer-events-none absolute inset-0 arch-grid opacity-80" />
-
-      {/* Instant first-frame preview aperture behind subtle concrete scrim */}
+      {/* Ambient neon radial spotlight */}
       <div
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-          firstFrameReady ? 'opacity-20' : 'opacity-0'
-        }`}
-      >
-        <img
-          src={firstFramePath}
-          alt=""
-          className="h-full w-full object-cover grayscale contrast-125"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/75 to-[#09090b]/90" />
-      </div>
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 50%, rgba(57, 255, 20, 0.16) 0%, rgba(5, 5, 5, 0.85) 55%, #050505 100%)',
+        }}
+      />
 
-      {/* Top HUD bar */}
-      <div className="relative z-10 flex items-center justify-between border-b border-white/10 px-6 py-5 md:px-12">
-        <div className="flex items-center gap-3">
-          <span className="inline-block h-2.5 w-2.5 bg-[#e89b3c] shadow-[0_0_12px_#e89b3c]" />
-          <span className="font-mono text-xs tracking-[0.24em] text-[#b8b6af] uppercase">
-            HALDEN // ARCHITECTURAL SEQUENCE
-          </span>
-        </div>
-        <span className="font-mono text-xs tracking-[0.2em] text-[#7c808b] uppercase">
-          {isMobile ? 'MOBILE 120F' : 'STUDIO 240F'}
-        </span>
-      </div>
-
-      {/* Center focal architectural display */}
-      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-6 text-center">
-        <div className="mb-6 flex items-center gap-4">
-          <div className="h-px w-10 bg-white/15 md:w-20" />
-          <span className="font-mono text-[11px] tracking-[0.32em] text-[#e89b3c] uppercase">
-            INITIALIZING STRUCTURAL CANVAS
-          </span>
-          <div className="h-px w-10 bg-white/15 md:w-20" />
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center px-6 text-center">
+        {/* Pulsing Claw Emblem */}
+        <div className="relative mb-6 flex items-center justify-center">
+          <div className="absolute h-24 w-24 rounded-full bg-[#39FF14]/20 blur-2xl animate-pulse" />
+          <MonsterClawLogo
+            className="relative h-16 w-16 drop-shadow-[0_0_24px_rgba(57,255,20,0.8)]"
+            color="#39FF14"
+          />
         </div>
 
-        <h1 className="font-display text-6xl font-extrabold tracking-[0.14em] text-[#e6e4dd] uppercase sm:text-8xl">
-          HALDEN
-        </h1>
-
-        <p className="mt-2 font-mono text-xs tracking-[0.24em] text-[#7c808b] uppercase">
-          {firstFrameReady
-            ? 'FRAME 001 LOCKED // STREAMING SEQUENCE BUFFER'
-            : 'ESTABLISHING BEDROCK FRAME'}
+        <p className="font-mono-tech mb-2 text-[11px] tracking-[0.36em] text-[#39FF14] uppercase">
+          {firstFrameReady ? 'FIRST FRAME LOCKED // BUFFERING SEQUENCE' : 'INITIALIZING HIGH-VOLTAGE SEQUENCE'}
         </p>
 
-        {/* Concrete & Amber Progress Bar */}
-        <div className="mt-10 w-full max-w-md">
-          <div className="mb-3 flex items-end justify-between">
-            <span className="font-mono text-[11px] tracking-[0.2em] text-[#7c808b] uppercase">
-              BUFFER INTEGRITY ({totalFrames} WEBP)
-            </span>
-            <span className="font-display text-4xl font-bold tracking-wider text-[#e89b3c] tabular-nums">
-              {paddedPct}%
-            </span>
-          </div>
+        {/* Big Percentage Readout */}
+        <div className="font-display mb-5 text-7xl leading-none tracking-tight text-white sm:text-8xl neon-text-glow">
+          {String(progress).padStart(2, '0')}
+          <span className="text-[#39FF14]">%</span>
+        </div>
 
-          <div className="relative h-2 w-full overflow-hidden border border-white/15 bg-[#17181d]">
-            <div
-              className="h-full bg-gradient-to-r from-[#b56514] via-[#e89b3c] to-[#f7be6d] transition-[width] duration-150 ease-out shadow-[0_0_16px_rgba(232,155,60,0.65)]"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+        {/* Progress Bar */}
+        <div className="relative h-2 w-full overflow-hidden rounded-full border border-[#39FF14]/30 bg-black/80">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#1d7a0a] via-[#39FF14] to-[#a6ff4d] transition-[width] duration-150 ease-out shadow-[0_0_18px_rgba(57,255,20,0.9)]"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
 
-          {/* Drafting tick ruler */}
-          <div className="mt-2 flex justify-between font-mono text-[10px] text-[#7c808b]/70">
-            <span>000</span>
-            <span>025</span>
-            <span>055</span>
-            <span>080</span>
-            <span>100</span>
-          </div>
+        {/* Frame Telemetry */}
+        <div className="mt-4 flex w-full items-center justify-between font-mono-tech text-[11px] tracking-widest text-zinc-400">
+          <span>FRAMES // {loadedCount}/{totalFrames}</span>
+          <span className="text-[#39FF14]">24 FPS WEBP</span>
         </div>
       </div>
-
-      {/* Bottom status */}
-      <div className="relative z-10 flex items-center justify-between border-t border-white/10 px-6 py-4 font-mono text-[11px] tracking-[0.2em] text-[#7c808b] uppercase md:px-12">
-        <span>CONCRETE · STEEL · LIGHT</span>
-        <span className="text-[#b8b6af]">
-          {firstFrameReady ? 'FIRST FRAME READY' : 'PRE-RENDERING...'}
-        </span>
-      </div>
     </div>
-  );
+  )
 }
